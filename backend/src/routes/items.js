@@ -31,5 +31,48 @@ router.post('/', async (req, res, next) => {
   }
 });
 
-export default router;
+router.put('/:id', async (req, res, next) => {
+  try {
+    const { name, description = '' } = req.body;
 
+    if (!name || !name.trim()) {
+      return res.status(400).json({ message: 'Item name is required' });
+    }
+
+    const item = await Item.findByIdAndUpdate(
+      req.params.id,
+      {
+        name: name.trim(),
+        description: description.trim()
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!item) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
+
+    return res.json({ data: item });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const item = await Item.findByIdAndDelete(req.params.id);
+
+    if (!item) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
+
+    return res.json({ data: item });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+export default router;

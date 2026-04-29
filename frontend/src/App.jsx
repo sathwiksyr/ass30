@@ -9,6 +9,7 @@ const initialFormState = {
 function App() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(initialFormState);
+  const [editingId, setEditingId] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -48,10 +49,11 @@ function App() {
     event.preventDefault();
     setSubmitting(true);
     setError('');
+    const isEditing = Boolean(editingId);
 
     try {
-      const response = await fetch('/api/items', {
-        method: 'POST',
+      const response = await fetch(isEditing ? `/api/items/${editingId}` : '/api/items', {
+        method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json'
         },
@@ -60,11 +62,16 @@ function App() {
       const payload = await response.json();
 
       if (!response.ok) {
-        throw new Error(payload.message || 'Unable to add item');
+        throw new Error(payload.message || 'Unable to save item');
       }
 
-      setItems((currentItems) => [payload.data, ...currentItems]);
+      setItems((currentItems) =>
+        isEditing
+          ? currentItems.map((item) => (item._id === editingId ? payload.data : item))
+          : [payload.data, ...currentItems]
+      );
       setForm(initialFormState);
+      setEditingId('');
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -72,16 +79,59 @@ function App() {
     }
   }
 
+  function startEdit(item) {
+    setEditingId(item._id);
+    setForm({
+      name: item.name,
+      description: item.description || ''
+    });
+    setError('');
+  }
+
+  function cancelEdit() {
+    setEditingId('');
+    setForm(initialFormState);
+    setError('');
+  }
+
+  async function deleteItem(itemId) {
+    setError('');
+
+    try {
+      const response = await fetch(`/api/items/${itemId}`, {
+        method: 'DELETE'
+      });
+      const payload = await response.json();
+
+      if (!response.ok) {
+        throw new Error(payload.message || 'Unable to delete item');
+      }
+
+      setItems((currentItems) => currentItems.filter((item) => item._id !== itemId));
+
+      if (editingId === itemId) {
+        cancelEdit();
+      }
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
   return (
     <main className="app">
       <div className="shell">
         <header className="header">
-          <h1>Docker CRUD App</h1>
-          <p>Add items in React, store them through an Express API, and persist them in MongoDB.</p>
+          <h1>CRUD Operations</h1>
+          <p>Create, read, update, and delete items from React using Express and MongoDB.</p>
         </header>
 
         <section className="layout" aria-label="CRUD interface">
           <form className="panel form" onSubmit={handleSubmit}>
+            <div>
+              <h2>{editingId ? 'Update item' : 'Create item'}</h2>
+              <p>{editingId ? 'Edit the selected record and save changes.' : 'Add a new record to MongoDB.'}</p>
+            </div>
+
             <label className="field">
               <span>Name</span>
               <input
@@ -105,16 +155,27 @@ function App() {
               />
             </label>
 
-            <button className="submit" type="submit" disabled={submitting}>
-              {submitting ? 'Adding...' : 'Add item'}
-            </button>
+            <div className="form-actions">
+              <button className="submit" type="submit" disabled={submitting}>
+                {submitting ? 'Saving...' : editingId ? 'Save changes' : 'Add item'}
+              </button>
+
+              {editingId ? (
+                <button className="secondary" type="button" onClick={cancelEdit}>
+                  Cancel
+                </button>
+              ) : null}
+            </div>
 
             {error ? <p className="error">{error}</p> : null}
           </form>
 
           <div className="panel list">
             <div className="list-header">
-              <h2>Items</h2>
+              <div>
+                <h2>Read items</h2>
+                <p>Use edit or delete actions on each record.</p>
+              </div>
               <span className="count">{items.length}</span>
             </div>
 
@@ -125,8 +186,19 @@ function App() {
             <ul className="items">
               {items.map((item) => (
                 <li className="item" key={item._id}>
-                  <h3>{item.name}</h3>
-                  {item.description ? <p>{item.description}</p> : null}
+                  <div className="item-content">
+                    <h3>{item.name}</h3>
+                    <p>{item.description || 'No description added.'}</p>
+                  </div>
+
+                  <div className="item-actions">
+                    <button className="secondary" type="button" onClick={() => startEdit(item)}>
+                      Edit
+                    </button>
+                    <button className="danger" type="button" onClick={() => deleteItem(item._id)}>
+                      Delete
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -138,4 +210,3 @@ function App() {
 }
 
 export default App;
-

@@ -10,15 +10,28 @@ pipeline {
 
         stage('Build docker images') {
             steps {
-                sh 'docker compose build'
+                script {
+                    if (isUnix()) {
+                        sh 'docker compose build'
+                    } else {
+                        bat 'docker compose build'
+                    }
+                }
             }
         }
 
         stage('Run containers') {
             steps {
-                sh 'docker compose up -d'
+                script {
+                    if (isUnix()) {
+                        sh 'docker compose down'
+                        sh 'docker compose up -d --build'
+                    } else {
+                        bat 'docker compose down'
+                        bat 'docker compose up -d --build'
+                    }
+                }
             }
         }
     }
 }
-
