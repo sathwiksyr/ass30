@@ -14,7 +14,7 @@ router.get('/', async (_req, res, next) => {
 
 router.post('/', async (req, res, next) => {
   try {
-    const { name, description = '' } = req.body;
+    const { name, rollNumber = '', course = '', email = '', description = '' } = req.body;
 
     if (!name || !name.trim()) {
       return res.status(400).json({ message: 'Item name is required' });
@@ -22,6 +22,9 @@ router.post('/', async (req, res, next) => {
 
     const item = await Item.create({
       name: name.trim(),
+      rollNumber: rollNumber.trim(),
+      course: course.trim(),
+      email: email.trim(),
       description: description.trim()
     });
 
@@ -33,7 +36,7 @@ router.post('/', async (req, res, next) => {
 
 router.put('/:id', async (req, res, next) => {
   try {
-    const { name, description = '' } = req.body;
+    const { name, rollNumber = '', course = '', email = '', description = '' } = req.body;
 
     if (!name || !name.trim()) {
       return res.status(400).json({ message: 'Item name is required' });
@@ -43,6 +46,9 @@ router.put('/:id', async (req, res, next) => {
       req.params.id,
       {
         name: name.trim(),
+        rollNumber: rollNumber.trim(),
+        course: course.trim(),
+        email: email.trim(),
         description: description.trim()
       },
       {

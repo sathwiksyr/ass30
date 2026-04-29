@@ -3,6 +3,9 @@ import './App.css';
 
 const initialFormState = {
   name: '',
+  rollNumber: '',
+  course: '',
+  email: '',
   description: ''
 };
 
@@ -83,6 +86,9 @@ function App() {
     setEditingId(item._id);
     setForm({
       name: item.name,
+      rollNumber: item.rollNumber || '',
+      course: item.course || '',
+      email: item.email || '',
       description: item.description || ''
     });
     setError('');
@@ -121,43 +127,77 @@ function App() {
     <main className="app">
       <div className="shell">
         <header className="header">
-          <h1>CRUD Operations</h1>
-          <p>Create, read, update, and delete items from React using Express and MongoDB.</p>
+          <h1>Student CRUD Operations</h1>
+          <p>Add students, view student records, update details, and delete records from MongoDB.</p>
         </header>
 
         <section className="layout" aria-label="CRUD interface">
           <form className="panel form" onSubmit={handleSubmit}>
             <div>
-              <h2>{editingId ? 'Update item' : 'Create item'}</h2>
-              <p>{editingId ? 'Edit the selected record and save changes.' : 'Add a new record to MongoDB.'}</p>
+              <h2>{editingId ? 'Update Student' : 'Add Student'}</h2>
+              <p>{editingId ? 'Edit student details and save changes.' : 'Create a new student record.'}</p>
             </div>
 
             <label className="field">
-              <span>Name</span>
+              <span>Student Name</span>
               <input
                 name="name"
                 value={form.name}
                 onChange={handleChange}
                 maxLength="120"
                 required
-                placeholder="Item name"
+                placeholder="Student name"
               />
             </label>
 
             <label className="field">
-              <span>Description</span>
+              <span>Roll Number</span>
+              <input
+                name="rollNumber"
+                value={form.rollNumber}
+                onChange={handleChange}
+                maxLength="40"
+                placeholder="Roll number"
+              />
+            </label>
+
+            <label className="field">
+              <span>Course</span>
+              <input
+                name="course"
+                value={form.course}
+                onChange={handleChange}
+                maxLength="120"
+                placeholder="Course"
+              />
+            </label>
+
+            <label className="field">
+              <span>Email</span>
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                maxLength="160"
+                placeholder="student@example.com"
+              />
+            </label>
+
+            <label className="field">
+              <span>Notes</span>
               <textarea
                 name="description"
                 value={form.description}
                 onChange={handleChange}
                 maxLength="500"
-                placeholder="Optional details"
+                placeholder="Optional student notes"
               />
             </label>
 
             <div className="form-actions">
               <button className="submit" type="submit" disabled={submitting}>
-                {submitting ? 'Saving...' : editingId ? 'Save changes' : 'Add item'}
+                {submitting ? 'Saving...' : editingId ? 'Save Student' : 'Add Student'}
               </button>
 
               {editingId ? (
@@ -173,22 +213,26 @@ function App() {
           <div className="panel list">
             <div className="list-header">
               <div>
-                <h2>Read items</h2>
-                <p>Use edit or delete actions on each record.</p>
+                <h2>Student Records</h2>
+                <p>View, edit, and delete student details.</p>
               </div>
               <span className="count">{items.length}</span>
             </div>
 
             {loading ? <p className="muted">Loading items...</p> : null}
 
-            {!loading && items.length === 0 ? <p className="muted">No items yet.</p> : null}
+            {!loading && items.length === 0 ? <p className="muted">No students yet.</p> : null}
 
             <ul className="items">
               {items.map((item) => (
                 <li className="item" key={item._id}>
                   <div className="item-content">
                     <h3>{item.name}</h3>
-                    <p>{item.description || 'No description added.'}</p>
+                    <p>
+                      Roll: {item.rollNumber || 'Not added'} | Course: {item.course || 'Not added'}
+                    </p>
+                    {item.email ? <p>Email: {item.email}</p> : null}
+                    <p>{item.description || 'No notes added.'}</p>
                   </div>
 
                   <div className="item-actions">

@@ -9,6 +9,25 @@ const itemSchema = new mongoose.Schema(
       minlength: 1,
       maxlength: 120
     },
+    rollNumber: {
+      type: String,
+      trim: true,
+      maxlength: 40,
+      default: ''
+    },
+    course: {
+      type: String,
+      trim: true,
+      maxlength: 120,
+      default: ''
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxlength: 160,
+      default: ''
+    },
     description: {
       type: String,
       trim: true,
@@ -23,4 +42,3 @@ const itemSchema = new mongoose.Schema(
 );
 
 export const Item = mongoose.model('Item', itemSchema);
-
